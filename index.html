@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva Inteligente - FAG</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-overlay">
+        <div class="glass-modal auth-box">
+            <div class="auth-header">
+                <h2>Reserva Inteligente FAG</h2>
+                <p>Identifique-se para acessar o câmpus</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Entrar</button>
+                <button class="auth-tab" data-tab="register">Cadastrar</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active">
+                <div class="form-group">
+                    <label>E-mail Corporativo</label>
+                    <input type="email" id="login-email" required placeholder="seu.nome@fag.edu.br">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-primary">Acessar Sistema</button>
+                <div id="login-feedback" class="feedback-msg"></div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="auth-form">
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" id="reg-name" required placeholder="Maria Antonieta">
+                </div>
+                <div class="form-group">
+                    <label>E-mail Corporativo</label>
+                    <input type="email" id="reg-email" required placeholder="maria@fag.edu.br">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres">
+                </div>
+                <div class="form-group">
+                    <label>Seu Perfil Institucional</label>
+                    <select id="reg-role" required>
+                        <option value="student">Aluno(a)</option>
+                        <option value="professor">Professor(a)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="background:#10b981;">Criar Conta</button>
+                <div id="reg-feedback" class="feedback-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-container" class="app-container" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h2>FAG Space</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="view-map">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    Mapa do Campus
+                </a>
+                <a href="#" class="nav-item" data-target="view-dashboard">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    Dashboard
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                   <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> 
+                </div>
+                <div class="user-info">
+                    <span id="display-user-name" class="user-name">Usuário</span>
+                    <span id="display-user-role" style="font-size: 0.8rem; color: var(--text-muted); margin-top:2px;">Perfil</span>
+                    <a href="#" id="btn-logout" style="font-size: 0.75rem; color: #ef4444; text-decoration: none; margin-top:4px;">Sair da Conta</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- View: Map -->
+            <section id="view-map" class="view-section active">
+                <header class="section-header">
+                    <div>
+                        <h1 id="map-title">Visão do Câmpus</h1>
+                        <p id="map-subtitle">Selecione um bloco para ver as plantas internas.</p>
+                    </div>
+                    <div class="filters glass">
+                        <button id="btn-back" class="filter-btn" style="display: none;">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                            Voltar
+                        </button>
+                        <span class="vertical-divider" style="width: 1px; background: var(--glass-border); margin: 0 4px;"></span>
+                        <button class="filter-btn active" data-filter="all">Todos</button>
+                        <button class="filter-btn" data-filter="sala">Salas</button>
+                        <button class="filter-btn" data-filter="lab">Labs</button>
+                    </div>
+                </header>
+
+                <div class="map-container glass">
+                    <div class="map-controls-overlay">
+                        <button id="btn-locate" class="action-btn glass" title="Identificar Localização">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                    <div class="map-legend">
+                        <span class="legend-item"><span class="dot available"></span> Livre</span>
+                        <span class="legend-item"><span class="dot occupied"></span> Ocupado</span>
+                        <span class="legend-item"><span class="dot reserved"></span> Reservado</span>
+                    </div>
+                    
+                    <!-- SVG Map Area -->
+                    <div id="svg-map" class="svg-map-wrapper">
+                        <!-- SVGs will be injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Dashboard / Lista de Espaços -->
+            <section id="view-dashboard" class="view-section">
+                <header class="section-header">
+                    <div>
+                        <h1>Painel de Espaços</h1>
+                        <p>Visão detalhada e rápida da disponibilidade de Salas e Laboratórios.</p>
+                    </div>
+                </header>
+
+                <div class="list-controls glass" style="margin-bottom: 20px; padding: 16px; display: flex; gap: 16px; align-items: center;">
+                    <span style="font-weight: 500; color: var(--text-muted); font-size: 0.9rem;">Filtrar Status:</span>
+                    <button class="filter-status-btn active" data-status="all">Todos</button>
+                    <button class="filter-status-btn" data-status="available"><span class="dot available"></span> Livres</button>
+                    <button class="filter-status-btn" data-status="occupied"><span class="dot occupied"></span> Ocupados</button>
+                    <button class="filter-status-btn" data-status="reserved"><span class="dot reserved"></span> Reservados</button>
+                </div>
+
+                <!-- My Bookings Section -->
+                <div style="margin-bottom: 20px;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 12px; color: var(--text-main); border-top: 1px solid var(--glass-border); padding-top: 20px;">Minhas Reservas Ativas</h2>
+                    <div id="my-bookings-container" class="spaces-list-container" style="max-height: 200px;">
+                        <!-- User's bookings will appear here -->
+                    </div>
+                </div>
+
+                <div class="spaces-list-container" id="spaces-list-container">
+                    <!-- Cards will be injected by dashboard.js -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal-overlay">
+        <div class="modal glass-modal">
+            <button class="close-modal">&times;</button>
+            <div class="modal-header">
+                <h2 id="modal-space-name">Nome do Espaço</h2>
+                <span id="modal-space-status" class="status-badge">Status</span>
+            </div>
+            
+            <div class="modal-body">
+                <div class="space-details">
+                    <p><strong>Tipo:</strong> <span id="modal-space-type"></span></p>
+                    <p><strong>Capacidade:</strong> <span id="modal-space-capacity"></span> pessoas</p>
+                    <p><strong>Recursos:</strong> <span id="modal-space-resources"></span></p>
+                </div>
+
+                <div class="booking-form">
+                    <h3>Nova Reserva</h3>
+                    <form id="form-book">
+                        <div class="form-group">
+                            <label>Horário</label>
+                            <select id="book-time" required>
+                                <option value="08:00">08:00 - 10:00</option>
+                                <option value="10:00">10:00 - 12:00</option>
+                                <option value="14:00">14:00 - 16:00</option>
+                                <option value="16:00">16:00 - 18:00</option>
+                                <option value="19:00">19:00 - 21:00</option>
+                                <option value="21:00">21:00 - 22:30</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Motivo / Necessidade Acadêmica</label>
+                            <select id="book-reason" required>
+                                <option value="aula">Aula Curricular Obrigatória</option>
+                                <option value="pesquisa">Projeto de Pesquisa / TCC / IC</option>
+                                <option value="estudo">Estudo Livre / Reunião de Grupo</option>
+                                <option value="evento">Evento Acadêmico / Palestra</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Solicitar Reserva</button>
+                    </form>
+                    <div id="booking-feedback" class="feedback-msg"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
